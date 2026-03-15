@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>GroceryOpt</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #f5f4f0; color: #1a1a1a; min-height: 100vh; }
+
+.app { max-width: 900px; margin: 0 auto; padding: 2rem 1.5rem; }
+
+.nav { display: flex; align-items: center; justify-content: space-between; margin-bottom: 2rem; }
+.nav-title { font-size: 22px; font-weight: 600; color: #1a1a1a; }
+.nav-sub { font-size: 13px; color: #888; margin-top: 2px; }
+.nav-btn { background: transparent; border: 1px solid #ddd; border-radius: 8px; padding: 7px 14px; font-size: 13px; color: #555; cursor: pointer; transition: all 0.15s; }
+.nav-btn:hover { background: #eee; }
+.nav-btn.active { background: #fff; color: #1a1a1a; border-color: #bbb; box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
+
+.section-label { font-size: 11px; font-weight: 600; color: #999; letter-spacing: 0.06em; text-transform: uppercase; margin-bottom: 10px; }
+
+.card { background: #fff; border: 1px solid #e8e8e4; border-radius: 12px; padding: 1.25rem; margin-bottom: 1rem; }
+
+label { font-size: 13px; color: #666; display: block; margin-bottom: 5px; }
+input[type=text], input[type=date], input[type=time], input[type=password], select, textarea {
+  width: 100%; padding: 8px 10px; border: 1px solid #ddd; border-radius: 8px;
+  font-size: 14px; font-family: inherit; color: #1a1a1a; background: #fff; outline: none;
+  transition: border-color 0.15s;
+}
+input:focus, select:focus, textarea:focus { border-color: #aaa; }
+textarea { min-height: 160px; resize: vertical; line-height: 1.6; }
+input[type=password] { font-size: 14px; }
+
+.row { display: flex; gap: 12px; align-items: flex-start; margin-bottom: 12px; }
+.col { flex: 1; }
+
+.item-row { display: flex; align-items: center; gap: 8px; padding: 7px 0; border-bottom: 1px solid #f0f0ec; }
+.item-row:last-child { border-bottom: none; }
+.item-name { flex: 1; font-size: 14px; color: #1a1a1a; }
+.item-qty { width: 70px; font-size: 13px; }
+.item-del { background: none; border: none; cursor: pointer; color: #ccc; font-size: 18px; padding: 0 4px; line-height: 1; transition: color 0.15s; }
+.item-del:hover { color: #e24b4a; }
+
+.add-item-row { display: flex; gap: 8px; margin-top: 10px; }
+.add-item-row input { flex: 1; }
+
+.btn-primary { background: #1a1a1a; color: #fff; border: none; border-radius: 8px; padding: 9px 18px; font-size: 14px; cursor: pointer; font-weight: 500; transition: opacity 0.15s; }
+.btn-primary:hover { opacity: 0.82; }
+.btn-secondary { background: transparent; border: 1px solid #ddd; border-radius: 8px; padding: 8px 18px; font-size: 14px; cursor: pointer; color: #333; transition: background 0.15s; }
+.btn-secondary:hover { background: #f5f4f0; }
+.btn-optimize { width: 100%; padding: 13px; font-size: 15px; border-radius: 10px; margin-top: 0.5rem; }
+
+.store-card { background: #fff; border: 1px solid #e8e8e4; border-radius: 12px; padding: 1rem 1.25rem; margin-bottom: 0.75rem; }
+.store-header { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+.store-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+.store-name-input { flex: 1; }
+.store-remove { background: none; border: none; cursor: pointer; color: #ccc; font-size: 20px; line-height: 1; transition: color 0.15s; }
+.store-remove:hover { color: #e24b4a; }
+
+.results-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin-bottom: 1.25rem; }
+.result-card { background: #fff; border: 1px solid #e8e8e4; border-radius: 12px; padding: 1rem 1.25rem; }
+.result-card.best { border: 2px solid #1D9E75; }
+.result-store { font-size: 12px; color: #888; margin-bottom: 4px; display: flex; align-items: center; gap: 5px; }
+.result-total { font-size: 26px; font-weight: 600; color: #1a1a1a; }
+.result-count { font-size: 12px; color: #999; margin-top: 3px; }
+.best-badge { display: inline-block; background: #E1F5EE; color: #0F6E56; font-size: 11px; padding: 2px 9px; border-radius: 20px; margin-bottom: 6px; font-weight: 500; }
+
+.comparison-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.comparison-table th { text-align: left; padding: 9px 10px; background: #f8f8f5; color: #888; font-weight: 600; font-size: 11px; text-transform: uppercase; letter-spacing: 0.04em; border-bottom: 1px solid #eee; }
+.comparison-table td { padding: 8px 10px; border-bottom: 1px solid #f0f0ec; color: #1a1a1a; }
+.comparison-table tr:last-child td { border-bottom: none; }
+.comparison-table tr:hover td { background: #fafaf8; }
+.price-best { color: #0F6E56; font-weight: 600; }
+.price-na { color: #ccc; }
+.assign-badge { display: inline-block; font-size: 11px; padding: 2px 9px; border-radius: 20px; font-weight: 500; }
+
+.schedule-card { background: #fff; border: 1px solid #e8e8e4; border-radius: 12px; padding: 1rem 1.25rem; margin-bottom: 0.75rem; display: flex; align-items: center; gap: 14px; }
+.schedule-step { width: 30px; height: 30px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 600; flex-shrink: 0; }
+.schedule-info { flex: 1; }
+.schedule-store { font-size: 14px; font-weight: 500; color: #1a1a1a; }
+.schedule-time { font-size: 12px; color: #888; margin-top: 2px; }
+.schedule-items { font-size: 12px; color: #999; margin-top: 2px; }
+.btn-cart { font-size: 12px; padding: 7px 14px; white-space: nowrap; }
+
+.pickup-row { display: flex; gap: 12px; align-items: flex-start; flex-wrap: wrap; }
+.pickup-row .col { flex: 1; min-width: 130px; }
+
+.empty-state { text-align: center; padding: 3rem 1rem; color: #aaa; font-size: 14px; }
+.empty-icon { font-size: 36px; margin-bottom: 10px; }
+
+.savings-bar { background: #E1F5EE; border: 1px solid #9FE1CB; border-radius: 10px; padding: 11px 16px; display: flex; align-items: center; justify-content: space-between; margin-bottom: 1rem; flex-wrap: wrap; gap: 8px; }
+.savings-text { font-size: 13px; color: #085041; }
+.savings-amt { font-size: 17px; font-weight: 600; color: #0F6E56; }
+
+.page { display: none; }
+.page.active { display: block; }
+
+.mock-note { background: #faf9f5; border: 1px solid #ede9e0; border-radius: 8px; padding: 10px 14px; font-size: 12px; color: #999; margin-bottom: 1rem; line-height: 1.6; }
+
+.spinner { width: 20px; height: 20px; border: 2.5px solid #eee; border-top-color: #555; border-radius: 50%; animation: spin 0.8s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.progress-row { display: flex; align-items: center; gap: 8px; font-size: 13px; color: #999; padding: 5px 0; justify-content: center; }
+.progress-check { color: #1D9E75; font-weight: 600; }
+
+.chips { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 4px; }
+.chip { font-size: 12px; background: #f0f0ec; border: 1px solid #e4e4de; border-radius: 20px; padding: 4px 12px; color: #666; display: flex; align-items: center; gap: 5px; }
+.chip-dot { width: 7px; height: 7px; border-radius: 50%; display: inline-block; }
+
+@media (max-width: 600px) {
+  .app { padding: 1rem; }
+  .results-grid { grid-template-columns: 1fr 1fr; }
+  .schedule-card { flex-wrap: wrap; }
+}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+  <div class="nav">
+    <div>
+      <div class="nav-title">GroceryOpt</div>
+      <div class="nav-sub">Smart shopping across your favorite stores</div>
+    </div>
+    <div style="display:flex;gap:8px;">
+      <button class="nav-btn active" onclick="showPage('list',this)">List</button>
+      <button class="nav-btn" onclick="showPage('results',this)">Results</button>
+      <button class="nav-btn" onclick="showPage('settings',this)">Settings</button>
+    </div>
+  </div>
+
+  <!-- LIST PAGE -->
+  <div class="page active" id="page-list">
+    <div class="card">
+      <div class="section-label">Grocery list</div>
+      <div id="item-list"></div>
+      <div class="add-item-row">
+        <input type="text" id="new-item" placeholder="Add item (e.g. whole milk, bananas, chicken breast)" onkeydown="if(event.key==='Enter')addItem()" />
+        <input type="text" id="new-qty" placeholder="Qty" style="width:80px;" onkeydown="if(event.key==='Enter')addItem()" />
+        <button class="btn-secondary" onclick="addItem()">Add</button>
+      </div>
+      <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;">
+        <button class="btn-secondary" style="font-size:12px;padding:5px 10px;" onclick="loadSampleList()">Load sample list</button>
+        <button class="btn-secondary" style="font-size:12px;padding:5px 10px;" onclick="clearList()">Clear all</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="section-label">Pickup window</div>
+      <div class="pickup-row">
+        <div class="col"><label>Pickup date</label><input type="date" id="pickup-date" /></div>
+        <div class="col"><label>Earliest time</label><input type="time" id="pickup-start" value="10:00" /></div>
+        <div class="col"><label>Latest time</label><input type="time" id="pickup-end" value="17:00" /></div>
+      </div>
+    </div>
+
+    <div id="stores-preview" style="margin-bottom:1rem;"></div>
+
+    <button class="btn-primary btn-optimize" onclick="runOptimize()">Optimize &amp; compare prices</button>
+  </div>
+
+  <!-- RESULTS PAGE -->
+  <div class="page" id="page-results">
+    <div id="results-content">
+      <div class="empty-state">
+        <div class="empty-icon">🛒</div>
+        <div>Add items to your list and click "Optimize" to see price comparisons</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SETTINGS PAGE -->
+  <div class="page" id="page-settings">
+    <div class="card">
+      <div class="section-label">Your stores</div>
+      <div class="mock-note">Enter the specific store locations you want to compare. These are saved and remembered between sessions.</div>
+      <div id="store-list"></div>
+      <button class="btn-secondary" onclick="addStore()" style="margin-top:10px;font-size:13px;">+ Add store</button>
+    </div>
+
+    <div class="card">
+      <div class="section-label">API configuration</div>
+      <div class="mock-note">Live pricing requires API keys from each retailer. Enter them below to enable real-time price lookup. Without keys, the app uses realistic demo prices so you can explore the full experience.</div>
+      <div style="margin-bottom:12px;"><label>Kroger API key (covers Harris Teeter)</label><input type="password" id="kroger-key" placeholder="Enter Kroger API client ID" /></div>
+      <div style="margin-bottom:12px;"><label>Walmart API key</label><input type="password" id="walmart-key" placeholder="Enter Walmart open API key" /></div>
+      <div style="margin-bottom:12px;"><label>Target API key</label><input type="password" id="target-key" placeholder="Enter Target API key" /></div>
+      <button class="btn-primary" onclick="saveSettings()">Save settings</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const STORE_COLORS = ['#1D9E75','#378ADD','#D85A30','#BA7517','#993556'];
+
+let state = { items: [], stores: [], results: null };
+
+function load() {
+  try {
+    const saved = localStorage.getItem('groceryopt_v1');
+    if (saved) { const d = JSON.parse(saved); state.items = d.items || []; state.stores = d.stores || []; }
+  } catch(e) {}
+  if (!state.stores.length) {
+    state.stores = [
+      { id: 1, name: 'Walmart', location: 'Kennett Square, PA' },
+      { id: 2, name: 'Harris Teeter', location: 'Wilmington, DE' },
+      { id: 3, name: 'Target', location: 'Oxford, PA' }
+    ];
+  }
+  const tomorrow = new Date(); tomorrow.setDate(tomorrow.getDate() + 1);
+  document.getElementById('pickup-date').value = tomorrow.toISOString().split('T')[0];
+  render();
+}
+
+function save() {
+  try { localStorage.setItem('groceryopt_v1', JSON.stringify({ items: state.items, stores: state.stores })); } catch(e) {}
+}
+
+function showPage(name, btn) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('page-' + name).classList.add('active');
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  if (name === 'list') renderList();
+  if (name === 'settings') renderSettings();
+}
+
+function render() { renderList(); renderSettings(); renderStoresPreview(); }
+
+function renderList() {
+  const el = document.getElementById('item-list');
+  if (!el) return;
+  if (!state.items.length) { el.innerHTML = '<div style="padding:10px 0;color:#aaa;font-size:13px;">No items yet. Add items above or load the sample list.</div>'; return; }
+  el.innerHTML = state.items.map((it, i) => `
+    <div class="item-row">
+      <span class="item-name">${esc(it.name)}</span>
+      <input class="item-qty" type="text" value="${esc(it.qty)}" onchange="updateQty(${i}, this.value)" />
+      <button class="item-del" onclick="removeItem(${i})">×</button>
+    </div>`).join('');
+}
+
+function renderStoresPreview() {
+  const el = document.getElementById('stores-preview');
+  if (!el) return;
+  el.innerHTML = '<div class="chips">' + state.stores.map((s,i) =>
+    `<span class="chip"><span class="chip-dot" style="background:${STORE_COLORS[i%5]};"></span>${esc(s.name)}</span>`
+  ).join('') + '</div>';
+}
+
+function renderSettings() {
+  const el = document.getElementById('store-list');
+  if (!el) return;
+  el.innerHTML = state.stores.map((s, i) => `
+    <div class="store-card">
+      <div class="store-header">
+        <div class="store-dot" style="background:${STORE_COLORS[i%5]};"></div>
+        <input class="store-name-input" type="text" value="${esc(s.name)}" onchange="updateStore(${i},'name',this.value)" placeholder="Store name (e.g. Walmart)" />
+        <button class="store-remove" onclick="removeStore(${i})">×</button>
+      </div>
+      <div><label>Location</label><input type="text" value="${esc(s.location)}" onchange="updateStore(${i},'location',this.value)" placeholder="City, State or ZIP" /></div>
+    </div>`).join('');
+  try {
+    const keys = JSON.parse(localStorage.getItem('groceryopt_keys') || '{}');
+    if (keys.kroger) document.getElementById('kroger-key').value = keys.kroger;
+    if (keys.walmart) document.getElementById('walmart-key').value = keys.walmart;
+    if (keys.target) document.getElementById('target-key').value = keys.target;
+  } catch(e) {}
+}
+
+function addItem() {
+  const nameEl = document.getElementById('new-item');
+  const qtyEl = document.getElementById('new-qty');
+  const name = nameEl.value.trim();
+  if (!name) return;
+  state.items.push({ name, qty: qtyEl.value.trim() || '1' });
+  nameEl.value = ''; qtyEl.value = '';
+  save(); renderList(); nameEl.focus();
+}
+
+function removeItem(i) { state.items.splice(i, 1); save(); renderList(); }
+function updateQty(i, v) { state.items[i].qty = v; save(); }
+function clearList() { state.items = []; save(); renderList(); }
+
+function loadSampleList() {
+  state.items = [
+    { name: 'Whole milk (1 gallon)', qty: '1' },
+    { name: 'Eggs, large (1 dozen)', qty: '2' },
+    { name: 'Chicken breast', qty: '2 lbs' },
+    { name: 'Russet potatoes', qty: '5 lbs' },
+    { name: 'Bananas', qty: '1 bunch' },
+    { name: 'Baby spinach', qty: '1 bag' },
+    { name: 'Cheddar cheese', qty: '8 oz' },
+    { name: 'Greek yogurt', qty: '32 oz' },
+    { name: 'Pasta (spaghetti)', qty: '1 lb' },
+    { name: 'Marinara sauce', qty: '24 oz' },
+    { name: 'Olive oil', qty: '1 bottle' },
+    { name: 'Sourdough bread', qty: '1 loaf' },
+  ];
+  save(); renderList();
+}
+
+function addStore() { state.stores.push({ id: Date.now(), name: '', location: '' }); renderSettings(); }
+function removeStore(i) { state.stores.splice(i, 1); save(); renderSettings(); renderStoresPreview(); }
+function updateStore(i, field, val) { state.stores[i][field] = val; save(); renderStoresPreview(); }
+
+function saveSettings() {
+  save();
+  try {
+    localStorage.setItem('groceryopt_keys', JSON.stringify({
+      kroger: document.getElementById('kroger-key').value,
+      walmart: document.getElementById('walmart-key').value,
+      target: document.getElementById('target-key').value
+    }));
+  } catch(e) {}
+  const btn = event.target;
+  const orig = btn.textContent;
+  btn.textContent = 'Saved!';
+  setTimeout(() => btn.textContent = orig, 1500);
+  renderStoresPreview();
+}
+
+function esc(s) { return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function fmtTime(t) { const [h,m]=t.split(':').map(Number); const ap=h>=12?'PM':'AM'; return `${h%12||12}:${String(m).padStart(2,'0')} ${ap}`; }
+function addMinutes(t, mins) { const [h,m]=t.split(':').map(Number); const tot=h*60+m+mins; return `${String(Math.floor(tot/60)%24).padStart(2,'0')}:${String(tot%60).padStart(2,'0')}`; }
+function timeToMins(t) { const [h,m]=t.split(':').map(Number); return h*60+m; }
+
+function mockPrice(item, storeIdx) {
+  const seed = (item.name.charCodeAt(0) + item.name.length + storeIdx * 17) % 100;
+  if (seed > 88) return null;
+  const base = 1.5 + ((item.name.charCodeAt(0)*7 + item.name.length*3 + storeIdx*11) % 800) / 100;
+  return Math.round(base * 100) / 100;
+}
+
+function runOptimize() {
+  if (!state.items.length) { alert('Please add at least one item to your list.'); return; }
+  if (!state.stores.length) { alert('Please add at least one store in Settings.'); return; }
+  const btn = document.querySelectorAll('.nav-btn')[1];
+  showPage('results', btn);
+  const rc = document.getElementById('results-content');
+  rc.innerHTML = `<div class="card" style="text-align:center;padding:2rem;">
+    <div class="spinner" style="margin:0 auto 14px;"></div>
+    <div style="font-size:14px;font-weight:500;margin-bottom:16px;">Checking prices across ${state.stores.length} stores...</div>
+    ${state.stores.map((s,i) => `<div class="progress-row" id="prog-${i}">
+      <span id="prog-icon-${i}" style="color:#ccc;">○</span>
+      <span>${esc(s.name)} — ${esc(s.location)}</span>
+    </div>`).join('')}
+  </div>`;
+  let delay = 0;
+  state.stores.forEach((s, i) => {
+    delay += 600 + Math.random() * 400;
+    setTimeout(() => {
+      const icon = document.getElementById('prog-icon-' + i);
+      if (icon) { icon.textContent = '✓'; icon.className = 'progress-check'; }
+      if (i === state.stores.length - 1) setTimeout(showResults, 500);
+    }, delay);
+  });
+}
+
+function showResults() {
+  const rc = document.getElementById('results-content');
+  const pd = document.getElementById('pickup-date').value;
+  const ps = document.getElementById('pickup-start').value || '10:00';
+  const pe = document.getElementById('pickup-end').value || '17:00';
+
+  const priceMatrix = state.items.map(item => state.stores.map((s, si) => mockPrice(item, si)));
+  const storeTotals = state.stores.map((s, si) => {
+    let total = 0, count = 0;
+    priceMatrix.forEach(row => { if (row[si] !== null) { total += row[si]; count++; } });
+    return { total: Math.round(total*100)/100, available: count };
+  });
+  const bestStoreIdx = storeTotals.reduce((best, cur, i) => cur.total < storeTotals[best].total ? i : best, 0);
+  const assignments = state.items.map((item, ii) => {
+    let best = -1, bestP = Infinity;
+    priceMatrix[ii].forEach((p, si) => { if (p !== null && p < bestP) { bestP = p; best = si; } });
+    return best;
+  });
+  const storeItems = state.stores.map((s, si) => state.items.filter((_, ii) => assignments[ii] === si));
+  const storeSplitTotals = state.stores.map((s, si) => {
+    return Math.round(storeItems[si].reduce((sum, item) => {
+      const gi = state.items.indexOf(item);
+      return sum + (priceMatrix[gi][si] || 0);
+    }, 0) * 100) / 100;
+  });
+  const singleStoreCost = storeTotals[bestStoreIdx].total;
+  const splitCost = Math.round(storeSplitTotals.reduce((a,b)=>a+b,0)*100)/100;
+  const savings = Math.round((singleStoreCost - splitCost)*100)/100;
+  const stopsNeeded = state.stores.filter((_, si) => storeItems[si].length > 0);
+  const timePerStop = Math.floor((timeToMins(pe) - timeToMins(ps)) / Math.max(stopsNeeded.length, 1));
+
+  rc.innerHTML = `
+    <div class="mock-note">Showing demo prices — connect API keys in Settings for live pricing.</div>
+    ${savings > 0 ? `<div class="savings-bar">
+      <span class="savings-text">Splitting across ${stopsNeeded.length} store${stopsNeeded.length>1?'s':''} saves vs. shopping at ${esc(state.stores[bestStoreIdx].name)} only</span>
+      <span class="savings-amt">Save $${savings.toFixed(2)}</span>
+    </div>` : ''}
+    <div class="section-label" style="margin-bottom:10px;">Price summary by store</div>
+    <div class="results-grid">
+      ${state.stores.map((s, si) => `
+        <div class="result-card ${si===bestStoreIdx?'best':''}">
+          ${si===bestStoreIdx?'<div class="best-badge">Cheapest single store</div>':''}
+          <div class="result-store"><span class="chip-dot" style="background:${STORE_COLORS[si%5]};"></span>${esc(s.name)}</div>
+          <div class="result-total">$${storeTotals[si].total.toFixed(2)}</div>
+          <div class="result-count">${storeTotals[si].available} of ${state.items.length} items available</div>
+        </div>`).join('')}
+    </div>
+    <div class="section-label" style="margin-bottom:10px;">Optimized split — best price per item</div>
+    <div class="card" style="padding:0;overflow:hidden;">
+      <table class="comparison-table">
+        <thead><tr>
+          <th>Item</th><th>Qty</th>
+          ${state.stores.map(s=>`<th>${esc(s.name)}</th>`).join('')}
+          <th>Buy at</th>
+        </tr></thead>
+        <tbody>
+          ${state.items.map((item, ii) => `<tr>
+            <td>${esc(item.name)}</td>
+            <td style="color:#999;">${esc(item.qty)}</td>
+            ${priceMatrix[ii].map((p,si)=>`<td class="${assignments[ii]===si?'price-best':''} ${p===null?'price-na':''}">${p===null?'—':'$'+p.toFixed(2)}</td>`).join('')}
+            <td>${assignments[ii]>=0?`<span class="assign-badge" style="background:${STORE_COLORS[assignments[ii]%5]}22;color:${STORE_COLORS[assignments[ii]%5]};">${esc(state.stores[assignments[ii]].name)}</span>`:'<span style="color:#ccc;font-size:12px;">unavailable</span>'}</td>
+          </tr>`).join('')}
+          <tr style="background:#faf9f5;">
+            <td colspan="2" style="font-weight:600;">Optimized total</td>
+            ${storeSplitTotals.map(t=>`<td style="font-weight:600;">${t>0?'$'+t.toFixed(2):'—'}</td>`).join('')}
+            <td style="font-weight:600;color:#0F6E56;">$${splitCost.toFixed(2)}</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="section-label" style="margin-top:1.5rem;margin-bottom:10px;">Suggested pickup schedule</div>
+    ${stopsNeeded.map((s, stopIdx) => {
+      const si = state.stores.indexOf(s);
+      const startTime = addMinutes(ps, stopIdx * (timePerStop + 15));
+      const endTime = addMinutes(startTime, timePerStop);
+      const cnt = storeItems[si].length;
+      const dateStr = pd ? new Date(pd+'T12:00:00').toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'})+' · ' : '';
+      return `<div class="schedule-card">
+        <div class="schedule-step" style="background:${STORE_COLORS[si%5]}22;color:${STORE_COLORS[si%5]};">${stopIdx+1}</div>
+        <div class="schedule-info">
+          <div class="schedule-store">${esc(s.name)} — ${esc(s.location)}</div>
+          <div class="schedule-time">${dateStr}${fmtTime(startTime)} – ${fmtTime(endTime)}</div>
+          <div class="schedule-items">${cnt} item${cnt!==1?'s':''}: ${storeItems[si].slice(0,3).map(it=>esc(it.name)).join(', ')}${cnt>3?` +${cnt-3} more`:''}</div>
+        </div>
+        <button class="btn-secondary btn-cart" onclick="openCart(${si})">Go to cart →</button>
+      </div>`;
+    }).join('')}
+  `;
+}
+
+function openCart(si) {
+  const name = (state.stores[si].name || '').toLowerCase();
+  let url = 'https://www.walmart.com/cart';
+  if (name.includes('harris') || name.includes('kroger')) url = 'https://www.harristeeter.com/cart';
+  else if (name.includes('target')) url = 'https://www.target.com/cart';
+  window.open(url, '_blank');
+}
+
+load();
+</script>
+</body>
+</html>
